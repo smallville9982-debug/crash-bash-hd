@@ -44,9 +44,52 @@
 
 # Kernel Module Compile Results
 *.mod*
-*.cmd
 .tmp_versions/
 modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# Local game data and extracted commercial assets
+*.bin
+*.iso
+*.cue
+*.chd
+*.dat
+*.fbx
+*.dae
+*.obj
+*.glb
+*.gltf
+*.dds
+*.tga
+*.png
+*.jpg
+*.jpeg
+*.wav
+*.ogg
+*.mp3
+*.zip
+*.7z
+*.rar
+/assets/
+/models/
+/textures/
+/roms/
+/discs/
+/local/
+/mods/
+/herotool/heroes/
+
+# Build and local configuration
+/build*/
+/out/
+/_deps/
+CMakeFiles/
+CMakeCache.txt
+*.log
+.vs/
+.env
+.env.*
+*.pem
+*.key
