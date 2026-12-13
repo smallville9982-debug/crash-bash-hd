@@ -1,0 +1,39 @@
+name: Build verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'patches/**'
+      - '.github/workflows/build.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang ninja-build zlib1g-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libegl-dev libgl-dev libvulkan-dev libasound2-dev libpulse-dev libpipewire-0.3-dev libudev-dev libdbus-1-dev libdrm-dev libgbm-dev
+      - name: Obtain upstream source
+        run: |
+          curl --fail --location --retry 3 https://github.com/jake-r-r-w/crash_bash_decomp/archive/refs/tags/v1.7.1.zip -o "$RUNNER_TEMP/upstream.zip"
+          unzip -q "$RUNNER_TEMP/upstream.zip" -d "$RUNNER_TEMP"
+      - name: Verify and apply local patch
+        working-directory: ${{ runner.temp }}/crash_bash_decomp-1.7.1
+        run: |
+          echo '81d955803cc5b39289ba41a4efa97e13cf1cd230a29a14a3979462bf6a0b204e  port/platform/gfx.c' | sha256sum -c -
+          git apply --check "$GITHUB_WORKSPACE/patches/0.2a-renderer-buffers.patch"
+          git apply "$GITHUB_WORKSPACE/patches/0.2a-renderer-buffers.patch"
+          echo 'fa06c841aba9b54f6c1a9cb56c48f5f90b675fa6951a6fb715d168a418eeb5c8  port/platform/gfx.c' | sha256sum -c -
+      - name: Configure
+        working-directory: ${{ runner.temp }}/crash_bash_decomp-1.7.1/port
+        run: cmake --preset linux-clang -DBASH_FETCH_SDL3=ON
+      - name: Compile
+        working-directory: ${{ runner.temp }}/crash_bash_decomp-1.7.1/port
+        run: cmake --build --preset linux-clang --parallel 2
+      - name: Run smoke tests
+        working-directory: ${{ runner.temp }}/crash_bash_decomp-1.7.1/port
+        run: ctest --preset linux-clang
